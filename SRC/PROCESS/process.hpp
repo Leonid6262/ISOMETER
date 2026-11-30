@@ -22,9 +22,9 @@ public:
   CRTC& rRTC;
   CEVENT_LOG& rEventLog;
   
-  inline float*          getPointerR1()      { return &R1;              }
-  inline float*          getPointerR2()      { return &R2;              }
-  inline float*          getPointerR3()      { return &R3;              }
+  inline float*          getPointerR1()      { return &ch_1.R;          }
+  inline float*          getPointerR2()      { return &ch_2.R;          }
+  inline float*          getPointerR3()      { return &ch_3.R;          }
   inline float*          getPointerUd_V()    { return &Ud_avr_V;        }
   inline signed short*   getPointerUd_d()    { return &Ud_avr_d;        }
   inline char*           getPointerDT()      { return date_time;        }
@@ -33,9 +33,9 @@ public:
   inline float*          getPointerN5()      { return &N5_avr_V;        }
   inline bool*           getPointerC40()     { return &CP40V_PN;        }
   inline bool*           getPointerTest_4_20()      { return &test_4_20;   }
-  inline signed short*   getPointerCh1_4_shift()    { return &ch1_4_shift; }
-  inline signed short*   getPointerCh2_4_shift()    { return &ch2_4_shift; }
-  inline signed short*   getPointerCh3_4_shift()    { return &ch3_4_shift; }
+  inline signed short*   getPointerCh1_4_shift()    { return &ch_1._4_shift; }
+  inline signed short*   getPointerCh2_4_shift()    { return &ch_2._4_shift; }
+  inline signed short*   getPointerCh3_4_shift()    { return &ch_3._4_shift; }
   inline unsigned short* getPointerRTest_4_20()     { return &R_Test; }
 
   static inline void FaultLedOn()  { P::G1->CLR  = (1UL << bg::B_LampFault); } 
@@ -95,10 +95,6 @@ public:
   unsigned short R;
   unsigned short R_Test = 0;
   
-  float R1;
-  float R2;
-  float R3;
-  
   signed short Ud_avr_d;
   float Ud_avr_V;
   float P5_avr_V;
@@ -110,9 +106,9 @@ private:
   bool start_log = false;
   bool first_meas_full = false;
   
-  static inline void Negative_phase()     { P::G1->CLR = (1UL << bg::B_TP); Pause_us(2); P::G1->SET = (1UL << bg::B_TN); }
-  static inline void Positive_phase()     { P::G1->CLR = (1UL << bg::B_TN); Pause_us(2); P::G1->SET = (1UL << bg::B_TP); }
-  static inline void phase_Off()          { P::G1->CLR = (1UL << bg::B_TN); P::G1->CLR = (1UL << bg::B_TP); }
+  static inline void Negative_phase_On()     { P::G1->CLR = (1UL << bg::B_TP); Pause_us(2); P::G1->SET = (1UL << bg::B_TN); }
+  static inline void Positive_phase_On()     { P::G1->CLR = (1UL << bg::B_TN); Pause_us(2); P::G1->SET = (1UL << bg::B_TP); }
+  static inline void phase_Off()             { P::G1->CLR = (1UL << bg::B_TN); P::G1->CLR = (1UL << bg::B_TP); }
   
   static inline void RelAlarm1On()     { P::G1->SET = (1UL << bg::B_RelAlarm1); }
   static inline void RelAlarm1Off()    { P::G1->CLR = (1UL << bg::B_RelAlarm1); }
@@ -125,7 +121,7 @@ private:
   static constexpr unsigned short MEAS_PAUSED  = 8000;    // 0.8ms - пауза между выборками
   static constexpr unsigned short WAIT_NUMBER  = 5000;    // Время заряда - 0.8ms * 5000 = 4s
   static constexpr unsigned short N_AVR        = 500;     // Количество выборок. 0.8ms * 500 = 400ms
-  static constexpr unsigned short N_AVR_5V     = 100;     // Кадр усреднения P5,N5
+  //static constexpr unsigned short N_AVR_5V     = 100;     // Кадр усреднения P5,N5
   
   static constexpr unsigned short gis_const    = 2;       // 2kOhm - гитерезис 1-го диапазона 
   static constexpr unsigned short range        = 50;      // 50kOhm - 1-й диапазон от 0 до range
@@ -142,13 +138,16 @@ private:
   static constexpr float u      = 40000.0f;               // u [mV]
   static constexpr float RT     = 51.0f + 5.1f + 5.1f;    // RT [kOhm]
   static constexpr float Rs     = 1.0f;                   // R шунта [kOhm]
+  
+  static constexpr char POL_POS = 'U';
+  static constexpr char POL_NEG = static_cast<char>(0xCF); // Символ "П"
 
-  inline static signed short Ud[N_AVR];
-  inline static signed short ILeak1[N_AVR]; 
-  inline static signed short ILeak2[N_AVR];
-  inline static signed short ILeak3[N_AVR];
-  inline static signed short P5V[N_AVR_5V]; 
-  inline static signed short N5V[N_AVR_5V];
+  //inline static signed short Ud[N_AVR];
+  //inline static signed short ILeak1[N_AVR]; 
+  //inline static signed short ILeak2[N_AVR];
+  //inline static signed short ILeak3[N_AVR];
+  //inline static signed short P5V[N_AVR_5V]; 
+  //inline static signed short N5V[N_AVR_5V];
   
   unsigned short pause_counter;
   unsigned short wait_number;
@@ -170,27 +169,57 @@ private:
   EPhases phases;
   
   void conv_adc();
-  void wait(EPhases);
-  void conv(EPhases);
-  void calc_avr(EPhases);
+  void wait();
+  void conv_data();
+  void calc_avr();
+  bool is_saturated(float, float);
+  void clear_data();
+  void sum_data();
+  
   void update_modbus_data();
   void SaveEvent(CEVENT_LOG::EEvent);
     
+  signed int sumUd;
+  signed int sumP5V;
+  signed int sumN5V;
+  
   float UdP_avr;
   float UdN_avr;
-  
-  float ILeak1P_avr;
-  float ILeak1N_avr;
-  float ILeak2P_avr;
-  float ILeak2N_avr;
-  float ILeak3P_avr;
-  float ILeak3N_avr;
   
   float P5V_avr; 
   float N5V_avr;
   
-  signed short ch1_4_shift;
-  signed short ch2_4_shift;
-  signed short ch3_4_shift;
+  struct SChannel {
+    
+    signed int sumILeak;
+    
+    float ILeakP_avr;
+    float ILeakN_avr;
+    
+    float R;
+    
+    signed short _4_shift;
+  };
+  
+  SChannel ch_1;
+  SChannel ch_2;
+  SChannel ch_3;
+  
+//  float R1;
+//  float R2;
+//  float R3;
+  
+//  float ILeak1P_avr;
+//  float ILeak1N_avr;
+  
+//  float ILeak2P_avr;
+//  float ILeak2N_avr;
+  
+//  float ILeak3P_avr;
+//  float ILeak3N_avr;
+  
+//  signed short ch1_4_shift;
+//  signed short ch2_4_shift;
+//  signed short ch3_4_shift;
   
 };

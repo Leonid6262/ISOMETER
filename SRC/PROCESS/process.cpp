@@ -81,26 +81,7 @@ void CPROCESS::conv_data() {
   case EPhases::MeasP:   
     conv_adc();
     sum_data();
-    //ch_1.sumILeak += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak1));
-    //ch_2.sumILeak += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak2));
-    //ch_3.sumILeak += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak3)); 
-    //ILeak1[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak1));
-    //ILeak2[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak2));
-    //ILeak3[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak3)); 
-    //Ud[pause_counter]     = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::Ud));
-    //sumUd += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::Ud));
-    //sumP5V += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::P5V));
-    //sumN5V += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::N5V));
- //   if(pause_counter < N_AVR_5V){
- //     P5V[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::P5V));
- //     N5V[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::N5V));
- //   }
-       
-    
-
-    
-    if(UStatus.sFault) { LampAlarm1On(); LampAlarm2On(); }
-    
+    if(UStatus.sFault) { LampAlarm1On(); LampAlarm2On(); }   
     if(++pause_counter > N_AVR - 1) {
       pause_counter = 0;
       CP40V_PN = get_С_P40V();
@@ -113,25 +94,7 @@ void CPROCESS::conv_data() {
   case EPhases::MeasN:  
     conv_adc();
     sum_data();
-    //ch_1.sumILeak += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak1));
-    //ch_2.sumILeak += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak2));
-    //ch_3.sumILeak += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak3));
-    //ILeak1[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak1)); 
-    //ILeak2[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak2));
-    //ILeak3[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::ILeak3));
-    //Ud[pause_counter]     = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::Ud));
-    //sumUd += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::Ud));
-    //sumP5V += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::P5V));
-    //sumN5V += rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::N5V));
- //   if(pause_counter < N_AVR_5V){
- //     P5V[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::P5V));
- //     N5V[pause_counter] = rAdc.getData(static_cast<unsigned char>(CADC::EADC_NameCh::N5V));
- //   }
-    
-
-    
-    if(UStatus.sFault) { LampAlarm1On(); LampAlarm2On(); }
-    
+    if(UStatus.sFault) { LampAlarm1On(); LampAlarm2On(); }    
     if(++pause_counter > N_AVR - 1) {
       pause_counter = 0;
       CP40V_PN = get_С_P40V();
@@ -149,25 +112,9 @@ void CPROCESS::conv_data() {
 
 
 void CPROCESS::calc_avr() { 
-  //signed int ud = 0;
-  //signed int ileak1 = 0;
-//  signed int ileak2 = 0;
-//  signed int ileak3 = 0;
-//  signed int p5v = 0;
-//  signed int n5v = 0;
   switch (phases) {
   case EPhases::MeasP:
     polarity = POL_POS; //'U';
-    //for(unsigned short n = 0; n < N_AVR; n++) {
-    //  ileak1 += ILeak1[n];
-    //  ileak2 += ILeak2[n];
-    //  ileak3 += ILeak3[n];
-    //  ud += Ud[n];
-    //}
-//    for(unsigned short n = 0; n < N_AVR_5V; n++) {
-//      p5v += P5V[n];
-//      n5v += N5V[n];
-//    }   
     ch_1.ILeakP_avr = static_cast<float>(ch_1.sumILeak) / N_AVR;
     ch_2.ILeakP_avr = static_cast<float>(ch_2.sumILeak) / N_AVR;
     ch_3.ILeakP_avr = static_cast<float>(ch_3.sumILeak) / N_AVR; 
@@ -177,16 +124,6 @@ void CPROCESS::calc_avr() {
     break; 
   case EPhases::MeasN:
     polarity = POL_NEG; //0xCF - 'П';
-    //for(unsigned short n = 0; n < N_AVR; n++) {     
-      //ileak1 += ILeak1[n];
-      //ileak2 += ILeak2[n];
-      //ileak3 += ILeak3[n];
-      //ud += Ud[n];
-    //}
- //   for(unsigned short n = 0; n < N_AVR_5V; n++) {
- //     p5v += P5V[n];
- //     n5v += N5V[n];
- //   }
     ch_1.ILeakN_avr = static_cast<float>(ch_1.sumILeak) / N_AVR;
     ch_2.ILeakN_avr = static_cast<float>(ch_2.sumILeak) / N_AVR;
     ch_3.ILeakN_avr = static_cast<float>(ch_3.sumILeak) / N_AVR;
@@ -256,14 +193,6 @@ void CPROCESS::calc_avr() {
     
     if(!rSet.getSettings().comp_dUd)  { Ucor1 = 1; Ucor2 = 1; Ucor3 = 1;}
 #endif 
-   
-    //bool top_ch1 = false;
-    //bool top_ch2 = false;
-    //bool top_ch3 = false;
-    
-    //if(((ILeak1N_avr > d_max) || (ILeak1P_avr > d_max)) || ((ILeak1N_avr < d_min) || (ILeak1P_avr < d_min))) { top_ch1 = true; }
-    //if(((ILeak2N_avr > d_max) || (ILeak2P_avr > d_max)) || ((ILeak2N_avr < d_min) || (ILeak2P_avr < d_min))) { top_ch2 = true; }
-    //if(((ILeak3N_avr > d_max) || (ILeak3P_avr > d_max)) || ((ILeak3N_avr < d_min) || (ILeak3P_avr < d_min))) { top_ch3 = true; }
     
     bool top_ch1 = is_saturated(ch_1.ILeakP_avr, ch_1.ILeakN_avr);
     bool top_ch2 = is_saturated(ch_2.ILeakP_avr, ch_2.ILeakN_avr);
@@ -279,18 +208,10 @@ void CPROCESS::calc_avr() {
     if(ch_3.R < 0) ch_3.R = 0;
     
     float r;
-    
-    //if(!top_ch3)        {r = ch_3.R; N_ch  = '3';}
-    //else if(!top_ch2)   {r = ch_2.R; N_ch  = '2';}
-    //else if(!top_ch1)   {r = ch_1.R; N_ch  = '1';}
-    //else                {r = 0;      N_ch  = '-';}
-    
-    
     if(!top_ch2)        {r = ch_2.R; N_ch  = '2';}
     else if(!top_ch1)   {r = ch_1.R; N_ch  = '1';}
     else                {r = 0;      N_ch  = '-';}
-    
-    if(r < 1.0f) { r = 0; }
+    if(r < 1.0f)        {r = 0;                  }
     
     char r_buf[10];
     if((r > Rmax)) { 

@@ -16,17 +16,20 @@ namespace SPI_Config {
   constexpr unsigned int SR_TFE          = 1UL << 0;
   constexpr unsigned int SR_TNF          = 1UL << 1;
   
-  void inline set_spi_clock(LPC_SSP_TypeDef* pLPC_SSP, unsigned int Hz, unsigned long P_Clock)
+  constexpr unsigned int HZ = 3000000;
+  constexpr unsigned int bits = 16;
+  
+  void inline set_spi_clock(LPC_SSP_TypeDef* pLPC_SSP, unsigned long P_Clock)
   {
     unsigned int prescale = 2;
     unsigned int cr0_div  = 0;
     unsigned int cmp_clk  = 0xFFFFFFFF;
     unsigned int ssp_clk  = P_Clock;
     
-    while (cmp_clk > Hz)
+    while (cmp_clk > HZ)
     {
       cmp_clk = ssp_clk / ((cr0_div + 1) * prescale);
-      if (cmp_clk > Hz)
+      if (cmp_clk > HZ)
       {
         cr0_div++;
         if (cr0_div > 0xFF)

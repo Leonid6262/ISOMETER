@@ -32,11 +32,11 @@ public:
   inline float*          getPointerP5()      { return &P5_avr_V;        }
   inline float*          getPointerN5()      { return &N5_avr_V;        }
   inline bool*           getPointerC40()     { return &CP40V_PN;        }
-  inline bool*           getPointerTest_4_20()      { return &test_4_20;   }
+  inline bool*           getPointerTest_4_20()      { return &test_4_20;     }
   inline signed short*   getPointerCh1_4_shift()    { return &ch_1._4_shift; }
   inline signed short*   getPointerCh2_4_shift()    { return &ch_2._4_shift; }
   inline signed short*   getPointerCh3_4_shift()    { return &ch_3._4_shift; }
-  inline unsigned short* getPointerRTest_4_20()     { return &R_Test; }
+  inline unsigned short* getPointerRTest_4_20()     { return &R_Test;        }
 
   static inline void FaultLedOn()  { P::G1->CLR  = (1UL << bg::B_LampFault); } 
   static inline void FaultLedOff() { P::G1->SET  = (1UL << bg::B_LampFault); }
@@ -53,7 +53,7 @@ public:
   static inline void RelReadyOn()     { P::G1->SET = (1UL << bg::B_RelReady); }
   static inline void RelReadyOff()    { P::G1->CLR = (1UL << bg::B_RelReady); }
   
-  static constexpr unsigned short Rmax         = 9999;
+  static constexpr unsigned short Rmax = 9999; // [кОм]
 
   unsigned int prev_TC0_Phase;
   
@@ -108,20 +108,19 @@ private:
   
   static inline void Negative_phase_On()     { P::G1->CLR = (1UL << bg::B_TP); Pause_us(2); P::G1->SET = (1UL << bg::B_TN); }
   static inline void Positive_phase_On()     { P::G1->CLR = (1UL << bg::B_TN); Pause_us(2); P::G1->SET = (1UL << bg::B_TP); }
-  static inline void phase_Off()             { P::G1->CLR = (1UL << bg::B_TN); P::G1->CLR = (1UL << bg::B_TP); }
+  static inline void phase_Off()             { P::G1->CLR = (1UL << bg::B_TN);              P::G1->CLR = (1UL << bg::B_TP); }
   
   static inline void RelAlarm1On()     { P::G1->SET = (1UL << bg::B_RelAlarm1); }
   static inline void RelAlarm1Off()    { P::G1->CLR = (1UL << bg::B_RelAlarm1); }
   static inline void RelAlarm2On()     { P::G1->SET = (1UL << bg::B_RelAlarm2); }
   static inline void RelAlarm2Off()    { P::G1->CLR = (1UL << bg::B_RelAlarm2); }
   
-  static constexpr float P5_MIN  =  4.5;    //
-  static constexpr float N5_MIN  = -4.5;    //
+  static constexpr float P5_MIN  =  4.5;    // [V]
+  static constexpr float N5_MIN  = -4.5;    // [V]
   
   static constexpr unsigned short MEAS_PAUSED  = 8000;    // 0.8ms - пауза между выборками
   static constexpr unsigned short WAIT_NUMBER  = 5000;    // Время заряда - 0.8ms * 5000 = 4s
   static constexpr unsigned short N_AVR        = 500;     // Количество выборок. 0.8ms * 500 = 400ms
-  //static constexpr unsigned short N_AVR_5V     = 100;     // Кадр усреднения P5,N5
   
   static constexpr unsigned short gis_const    = 2;       // 2kOhm - гитерезис 1-го диапазона 
   static constexpr unsigned short range        = 50;      // 50kOhm - 1-й диапазон от 0 до range
@@ -142,13 +141,6 @@ private:
   static constexpr char POL_POS = 'U';
   static constexpr char POL_NEG = static_cast<char>(0xCF); // Символ "П"
 
-  //inline static signed short Ud[N_AVR];
-  //inline static signed short ILeak1[N_AVR]; 
-  //inline static signed short ILeak2[N_AVR];
-  //inline static signed short ILeak3[N_AVR];
-  //inline static signed short P5V[N_AVR_5V]; 
-  //inline static signed short N5V[N_AVR_5V];
-  
   unsigned short pause_counter;
   unsigned short wait_number;
   char date_time[G_CONST::disp_l + 1];
@@ -189,37 +181,16 @@ private:
   float P5V_avr; 
   float N5V_avr;
   
-  struct SChannel {
-    
-    signed int sumILeak;
-    
+  struct SChannel {   
+    signed int sumILeak;   
     float ILeakP_avr;
-    float ILeakN_avr;
-    
-    float R;
-    
+    float ILeakN_avr;   
+    float R;    
     signed short _4_shift;
   };
   
   SChannel ch_1;
   SChannel ch_2;
   SChannel ch_3;
-  
-//  float R1;
-//  float R2;
-//  float R3;
-  
-//  float ILeak1P_avr;
-//  float ILeak1N_avr;
-  
-//  float ILeak2P_avr;
-//  float ILeak2N_avr;
-  
-//  float ILeak3P_avr;
-//  float ILeak3N_avr;
-  
-//  signed short ch1_4_shift;
-//  signed short ch2_4_shift;
-//  signed short ch3_4_shift;
   
 };

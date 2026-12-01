@@ -30,7 +30,7 @@ extern "C" void UART2_IRQHandler(void) { CMBUartDriver::getInstance().irq_handle
 
 // Основной класс
 CPROCESS& CFactory::create_Process() { 
-  static CADC adc(CSET_SPI::config(P::SPI1, 3000000, 16), ESET::getInstance());
+  static CADC adc(CSET_SPI::config(P::SPI1, SPI_Config::bits), ESET::getInstance()); 
   static CRTC rt_clock;  
   static CDAC_PWM dac_pwm(P::PWM_DAC);
   static CEVENT_LOG event_log; 

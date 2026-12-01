@@ -17,6 +17,8 @@ namespace bg {
   static constexpr unsigned short B_TN = 23;
   static constexpr unsigned short B_TP = 18;
   
+  static constexpr unsigned short R_SBY = 12;
+  
   static constexpr unsigned short C_P40 = 29;
 }
 

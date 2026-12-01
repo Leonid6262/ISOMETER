@@ -208,7 +208,8 @@ void CPROCESS::calc_avr() {
     if(ch_3.R < 0) ch_3.R = 0;
     
     float r;
-    if(!top_ch2)        {r = ch_2.R; N_ch  = '2';}
+    if(!top_ch3)        {r = ch_3.R; N_ch  = '3';}
+    else if(!top_ch2)   {r = ch_2.R; N_ch  = '2';}
     else if(!top_ch1)   {r = ch_1.R; N_ch  = '1';}
     else                {r = 0;      N_ch  = '-';}
     if(r < 1.0f)        {r = 0;                  }
@@ -327,7 +328,9 @@ void CPROCESS::conv_adc() {
     static_cast<unsigned char>(CADC::EADC_NameCh::ILeak1), 
     static_cast<unsigned char>(CADC::EADC_NameCh::ILeak2),
     static_cast<unsigned char>(CADC::EADC_NameCh::ILeak3),
+#ifdef U_CHANNEL
     static_cast<unsigned char>(CADC::EADC_NameCh::Ud),
+#endif
     static_cast<unsigned char>(CADC::EADC_NameCh::P5V),
     static_cast<unsigned char>(CADC::EADC_NameCh::N5V)
       

@@ -50,15 +50,16 @@ public:
         (1UL << bg::B_TP)               | 
         (1UL << bg::B_TN)               |
         (1UL << bg::B_LampFault)        | 
-        //(1UL << bg::B_LampReady)        |
-        //(1UL << bg::B_LampAlarm1)       |
-        //(1UL << bg::B_LampAlarm2)       |
         (1UL << bg::B_LampPult1)        |
         (1UL << bg::B_LampPult2)        |
         (1UL << bg::B_RelReady)         |
         (1UL << bg::B_RelAlarm1)        | 
         (1UL << bg::B_RelAlarm2);
-    P::G2->CLR = 0xFFFFFFFF;
+    
+    P::G2->SET = 1UL << bg::R_SBY;
+    P::G2->CLR = ~(1UL << bg::R_SBY);
+    
+    
     P::G3->CLR = 0xFFFFFFFF;
     P::G4->CLR = 0xFFFFFFFF;
     P::G5->CLR = 0xFFFFFFFF;
@@ -78,6 +79,8 @@ public:
     P::G1->DIR |= (1UL << bg::B_LampAlarm2); 
     P::G1->DIR |= (1UL << bg::B_LampPult1); 
     P::G1->DIR |= (1UL << bg::B_LampPult2);
+    
+    P::G2->DIR |= (1UL << bg::R_SBY);
           
     P::G3->DIR = 0x00000000;
     P::G4->DIR = 0x00000000;

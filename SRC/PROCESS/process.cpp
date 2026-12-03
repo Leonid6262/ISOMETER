@@ -42,9 +42,10 @@ void CPROCESS::step() {
   rRTC.update_now();                  // Обновление экземпляра структуы SDateTime данными из RTC
   auto now = rRTC.get_now();    
   snprintf(date_time, sizeof(date_time), "%02u.%02u.%02u %02u:%02u", now.day, now.month, now.year, now.hour, now.minute);   
-  
-  update_modbus_data(); // Обновление данных для MoBus (F03, F04), запись по F06
 
+#ifdef MB_RS485  
+  update_modbus_data(); // Обновление данных для MoBus (F03, F04), запись по F06
+#endif
 #ifdef OUT_4_20   
   // Обновление 4...20мА
   if(test_4_20){
@@ -316,7 +317,7 @@ void CPROCESS::clear_data(){
 }
 
 void CPROCESS::SaveEvent(CEVENT_LOG::EEvent event) {
-  if((prevUStatus != UStatus.all) & start_log) {
+  if((prevUStatus != UStatus.all) && start_log) {
     prevUStatus = UStatus.all;
     rEventLog.save_event(event);
   }  

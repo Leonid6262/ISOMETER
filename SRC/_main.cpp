@@ -16,7 +16,9 @@ void main(void) {
   CFactory::load_settings();    // Загрузка уставок (RAM <- EEPROM)
   
   static auto& process = CFactory::create_Process();            // Основной объект измерений
+#ifdef MB_RS485
   static auto mb_slave = CFactory::create_MBslave();            // ModBus slave 
+#endif
   static auto& term_manager = CFactory::createTM(process);      // Управление объектами ПТ
 
 #ifdef UDP_SERVER

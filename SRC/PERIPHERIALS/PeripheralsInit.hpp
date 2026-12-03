@@ -118,7 +118,7 @@ public:
     P::IOCON->P1_1 = bEMC::FUNC_ENET;                           // ENET_TXD1
     P::IOCON->P1_4 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;      // ENET_TX_EN
     P::IOCON->P1_8 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;      // ENET_CRS_DV
-    P::IOCON->P1_9 = bEMC::FUNC_ENET;                           // ENET_RXD0
+    P::IOCON->P1_9  = bEMC::FUNC_ENET;                          // ENET_RXD0
     P::IOCON->P1_10 = bEMC::FUNC_ENET;                          // ENET_RXD1
     P::IOCON->P1_14 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;     // RXER
     P::IOCON->P1_15 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;     // RXCK

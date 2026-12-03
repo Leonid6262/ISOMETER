@@ -106,8 +106,8 @@ private:
   bool start_log = false;
   bool first_meas_full = false;
   
-  static inline void Negative_phase_On()     { P::G1->CLR = (1UL << bg::B_TP); Pause_us(2); P::G1->SET = (1UL << bg::B_TN); }
-  static inline void Positive_phase_On()     { P::G1->CLR = (1UL << bg::B_TN); Pause_us(2); P::G1->SET = (1UL << bg::B_TP); }
+  static inline void Negative_phase_On()     { P::G1->CLR = (1UL << bg::B_TP); Pause_us(5); P::G1->SET = (1UL << bg::B_TN); }
+  static inline void Positive_phase_On()     { P::G1->CLR = (1UL << bg::B_TN); Pause_us(5); P::G1->SET = (1UL << bg::B_TP); }
   static inline void phase_Off()             { P::G1->CLR = (1UL << bg::B_TN);              P::G1->CLR = (1UL << bg::B_TP); }
   
   static inline void RelAlarm1On()     { P::G1->SET = (1UL << bg::B_RelAlarm1); }
@@ -126,8 +126,8 @@ private:
   static constexpr unsigned short range        = 50;      // 50kOhm - 1-й диапазон от 0 до range
   static constexpr unsigned short gis_percent  = 15;      // 15% - гитерезис 2-го диапазона (от range_1 и выше) 
 
-  static constexpr unsigned short d_max        = 4070;    // дискрет считающихся насыщеним
-  static constexpr unsigned short d_min        = 25;      // дискрет считающихся насыщеним
+  static constexpr unsigned short d_max        = 3890;    // дискрет считающихся насыщеним
+  static constexpr unsigned short d_min        = 205;     // дискрет считающихся насыщеним
   
   //С учётом Uop=3V и делителя 10к/10к -> (3V * 2) / 4095 = 0.0014652015
   static constexpr float K_P5 = 0.0014652015f;  

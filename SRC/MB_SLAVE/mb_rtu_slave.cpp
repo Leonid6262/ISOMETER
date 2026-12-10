@@ -1,7 +1,7 @@
 #include "mb_rtu_slave.hpp" 
 
-CMBSLAVE::CMBSLAVE(CMBUartDriver& rUartDrv, CModbusDataProxy& rModbusData, unsigned char* pAddressSlave) : 
-  rUartDrv(rUartDrv), rModbusData(rModbusData), pAddressSlave(pAddressSlave) {}
+CMBSLAVE::CMBSLAVE(CMBUartDriver& rUartDrv, CModbusDataProxy& rModbusData, unsigned short* pAddressSlave) : 
+  rUartDrv(rUartDrv), rModbusData(rModbusData), pAddressSlave(pAddressSlave) {} 
 
 CMBSLAVE::StatusTO CMBSLAVE::TimeoutStatus() { 
   if (rUartDrv.rx_idx == 0) { 
@@ -53,7 +53,7 @@ void CMBSLAVE::Answer(unsigned char Function) {
       unsigned short reg_idx = StartingAddress;
       unsigned short tx_idx = 0;
       
-      tx_mbs_buffer[tx_idx++] = *pAddressSlave;
+      tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(*pAddressSlave);
       tx_mbs_buffer[tx_idx++] = Function;
       tx_mbs_buffer[tx_idx++] = Quantity * 2;
       

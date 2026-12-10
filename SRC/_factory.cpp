@@ -24,7 +24,7 @@ CMBSLAVE CFactory::create_MBslave() {
   static CDMAcontroller cont_dma;                                                           // Управление каналами DMA
   auto& udrv = CMBUartDriver::getInstance();                                                // Конфигурация и инициализация UART-2
   udrv.init(CSET_UART::configure(EUART::UART_2, ESET::getInstance()), UART2_IRQn, &cont_dma); 
-  return CMBSLAVE(udrv, CModbusDataProxy::getInstance(), &ESET::getInstance().getSettings().Address);
+  return CMBSLAVE(udrv, CModbusDataProxy::getInstance(), &ESET::getInstance().getSettings().AddressRTU);
 }
 extern "C" void UART2_IRQHandler(void) { CMBUartDriver::getInstance().irq_handler(); }      // Вызов обработчика UART-2
 
@@ -65,7 +65,7 @@ CUDP_Server CFactory::create_UDP_Server() {
   static CMB_UDP_Slave mb_slave(
     modbusProxy,
     udp_server, 
-    &settings.getSettings().Address
+    &settings.getSettings().AddressTCP
   );
   
   udp_server.setModbusSlave(&mb_slave);

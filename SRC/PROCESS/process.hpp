@@ -138,6 +138,9 @@ private:
   static constexpr float RT     = 51.0f + 5.1f + 5.1f;    // RT [kOhm]
   static constexpr float Rs     = 1.0f;                   // R шунта [kOhm]
   
+  static constexpr unsigned short Ud_min     = 10; // [V]
+  static constexpr unsigned short gis_Ud_min =  5; // [V]
+  
   static constexpr char POL_POS = 'U';
   static constexpr char POL_NEG = static_cast<char>(0xCF); // Символ "П"
 
@@ -193,4 +196,6 @@ private:
   SChannel ch_2;
   SChannel ch_3;
   
+  bool mode_no_ucor = true;
+
 };

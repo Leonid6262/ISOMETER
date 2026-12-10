@@ -1,6 +1,6 @@
 #include "mb_udp_slave.hpp" 
 
-CMB_UDP_Slave::CMB_UDP_Slave( CModbusDataProxy& rModbusData, CUDP_Server& pUDP_Server, unsigned char* pAddressSlave ) : 
+CMB_UDP_Slave::CMB_UDP_Slave( CModbusDataProxy& rModbusData, CUDP_Server& pUDP_Server, unsigned short* pAddressSlave ) : 
   rModbusData(rModbusData), pUDP_Server(pUDP_Server), pAddressSlave(pAddressSlave) {} 
 
 // ============================================================================
@@ -27,7 +27,7 @@ void CMB_UDP_Slave::handleRequest(SEthernetHeader* rx_eth_header, SIPHeader* rx_
   unsigned short rx_value_or_q = (rx_pdu[3] << 8) | rx_pdu[4]; // 52-53 байты (Кол-во или Значение)
   
   CModbusDataProxy& mdp = CModbusDataProxy::getInstance();
-  unsigned char slave_addr = *pAddressSlave; 
+  unsigned char slave_addr = static_cast<unsigned char>(*pAddressSlave); 
   
   if (rx_unit_id != slave_addr) return;
   

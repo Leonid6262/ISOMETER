@@ -152,8 +152,8 @@ void CPROCESS::calc_avr() {
   if(N5_avr_V > N5_MIN) bsFaultN5(State::ON);
   else bsFaultN5(State::OFF);
   
-  //if(!CP40V_PN) bsFaultV40(State::ON);
-  //else bsFaultV40(State::OFF);
+  if(!CP40V_PN) bsFaultV40(State::ON);
+  else bsFaultV40(State::OFF);
   
   if(UStatus.sFaultP5 || UStatus.sFaultN5 || UStatus.sFaultS40) {
     bsWork(State::OFF);
@@ -168,30 +168,38 @@ void CPROCESS::calc_avr() {
     
     float dIL1 = (ch_1.ILeakN_avr > ch_1.ILeakP_avr) ? (ch_1.ILeakN_avr - ch_1.ILeakP_avr) : 0.1f;
     float dIL2 = (ch_2.ILeakN_avr > ch_2.ILeakP_avr) ? (ch_2.ILeakN_avr - ch_2.ILeakP_avr) : 0.1f;
-    float dIL3 = (ch_3.ILeakN_avr > ch_3.ILeakP_avr) ? (ch_3.ILeakN_avr - ch_3.ILeakP_avr) : 0.1f;
+    float dIL3 = (ch_3.ILeakN_avr > ch_3.ILeakP_avr) ? (ch_3.ILeakN_avr - ch_3.ILeakP_avr) : 0.1f; 
     
     float Ucor1 = 1; 
     float Ucor2 = 1; 
     float Ucor3 = 1;
 #ifdef U_CHANNEL    
-    float pIL1 = ILeak1N_avr + ILeak1P_avr - 4095 + rSet.getSettings().shift_ch1;    
-    float pIL2 = ILeak2N_avr + ILeak2P_avr - 4095 + rSet.getSettings().shift_ch2;
-    float pIL3 = ILeak3N_avr + ILeak3P_avr - 4095 + rSet.getSettings().shift_ch3; 
+    float pIL1 = ch_1.ILeakN_avr + ch_1.ILeakP_avr - 4095 + 2.0f * rSet.getSettings().shift_ch1;    
+    float pIL2 = ch_2.ILeakN_avr + ch_2.ILeakP_avr - 4095 + 2.0f * rSet.getSettings().shift_ch2;
+    float pIL3 = ch_3.ILeakN_avr + ch_3.ILeakP_avr - 4095 + 2.0f * rSet.getSettings().shift_ch3; 
     
     ch_1._4_shift = static_cast<signed short>(round(pIL1 / 2.0f)); 
     ch_2._4_shift = static_cast<signed short>(round(pIL2 / 2.0f));  
     ch_3._4_shift = static_cast<signed short>(round(pIL3 / 2.0f));   
     
-    Ud_avr_d = lroundf((UdN_avr + UdP_avr) / 2.0f ) + rSet.getSettings().shift_Ud;
+    Ud_avr_d = lroundf((UdN_avr + UdP_avr + 2.0f * rSet.getSettings().shift_Ud) / 2.0f );
     Ud_avr_V = ((UdN_avr + UdP_avr + 2.0f * rSet.getSettings().shift_Ud) / 2.0f) * rSet.getSettings().k_Ud;
     
     float dUd = UdN_avr - UdP_avr;
-    float pUd = UdN_avr + UdP_avr;
+    float pUd = UdN_avr + UdP_avr + 2.0f * rSet.getSettings().shift_Ud;
     
-    Ucor1 = 1 - ((pIL1 * dUd) / ((pIL1 * dUd) - (dIL1 * pUd)));
-    Ucor2 = 1 - ((pIL2 * dUd) / ((pIL2 * dUd) - (dIL2 * pUd)));
-    Ucor3 = 1 - ((pIL3 * dUd) / ((pIL3 * dUd) - (dIL3 * pUd)));
+    if (Ud_avr_V < Ud_min)                      { mode_no_ucor = true;  } 
+    else if (Ud_avr_V > (Ud_min + gis_Ud_min))  { mode_no_ucor = false; } 
     
+    if(mode_no_ucor) {
+      Ucor1 = 1; 
+      Ucor2 = 1; 
+      Ucor3 = 1;
+    }else{
+      Ucor1 = 1 - ((pIL1 * dUd) / ((pIL1 * dUd) - (dIL1 * pUd)));
+      Ucor2 = 1 - ((pIL2 * dUd) / ((pIL2 * dUd) - (dIL2 * pUd)));
+      Ucor3 = 1 - ((pIL3 * dUd) / ((pIL3 * dUd) - (dIL3 * pUd)));
+    }    
     if(!rSet.getSettings().comp_dUd)  { Ucor1 = 1; Ucor2 = 1; Ucor3 = 1;}
 #endif 
     

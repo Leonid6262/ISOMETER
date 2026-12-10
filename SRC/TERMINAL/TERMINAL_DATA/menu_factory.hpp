@@ -43,12 +43,15 @@ inline std::vector<menu_alias::o> MENU_Factory(CPROCESS& rProcess, CEEPSettings&
  
   std::vector<o> MENU = {
   o(Mn.INDICATION[l],{
-      o("Current data:", {}, rProcess.getPointerRES(), "",     cd, p0, vt::text,   nm::In1V),
-      o::Dual("Alarm-1",     &set.RAlarm1,             "kOhm", cd, p0, vt::ushort,
-              "Alarm-2",     &set.RAlarm2,             "kOhm", cd, p0, vt::ushort, nm::In2V),
-      o::Dual("P5",          rProcess.getPointerP5(),  "V",    cd, p1, vt::vfloat,
-              "N5",          rProcess.getPointerN5(),  "V",    cd, p1, vt::vfloat, nm::In2V),
-      o("Control 40V",   {}, rProcess.getPointerC40(), "b",    cd, p0, vt::vbool,  nm::In1V),
+      o("Current data:", {}, rProcess.getPointerRES(),  "",     cd, p0, vt::text,   nm::In1V),
+      o::Dual("Alarm-1",     &set.RAlarm1,              "kOhm", cd, p0, vt::ushort,
+              "Alarm-2",     &set.RAlarm2,              "kOhm", cd, p0, vt::ushort, nm::In2V),
+      o::Dual("P5",          rProcess.getPointerP5(),   "V",    cd, p1, vt::vfloat,
+              "N5",          rProcess.getPointerN5(),   "V",    cd, p1, vt::vfloat, nm::In2V),
+      o("Control 40V",   {}, rProcess.getPointerC40(),  "b",    cd, p0, vt::vbool,  nm::In1V),
+#ifdef U_CHANNEL      
+      o("U DC-NET",      {}, rProcess.getPointerUd_V(), "V",    cd, p0, vt::vfloat, nm::In1V),
+#endif 
       o("Date-Time",     {}, rProcess.getPointerDT(),  "",     cd, p0, vt::text,   nm::In1V),}),
   o(Mn.SETTINGS[l],{
       o(Mn.PARAMS[l],{
@@ -93,16 +96,19 @@ inline std::vector<menu_alias::o> MENU_Factory(CPROCESS& rProcess, CEEPSettings&
           o("R test",  {}, rProcess.getPointerRTest_4_20(),  "kOhm", cd, p0, vt::ushort, nm::Ed1V, 0,   10000  ),}),
 #endif
 #ifdef MB_RS485
-      o("RS-485",{
-          o("Slave address",    {}, &set.Address,   "", cd, p0, vt::ushort, nm::Ed1V, 1, 247  ),
-          o("Baud 9600-115200", {}, &set.Baud_rate, "", cd, p0, vt::ushort, nm::Ed1V, 1,   5  ),}), 
+      o("MB-RS-485",{
+          o("Slave address",    {}, &set.AddressRTU, "", cd, p0, vt::ushort, nm::Ed1V, 1, 247  ),
+          o("Baud 9600-115200", {}, &set.Baud_rate,  "", cd, p0, vt::ushort, nm::Ed1V, 1,   5  ),}), 
 #endif
 #ifdef UDP_SERVER
-      o("IP:",{
-          o("ip-3",    {}, &set.ip3,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),
-          o("ip-2",    {}, &set.ip2,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),
-          o("ip-1",    {}, &set.ip1,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),
-          o("ip-0",    {}, &set.ip0,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),}), 
+      o("MB-TCP/IP",{
+          o("IP:",{
+            o("ip-3",    {}, &set.ip3,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),
+            o("ip-2",    {}, &set.ip2,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),
+            o("ip-1",    {}, &set.ip1,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),
+            o("ip-0",    {}, &set.ip0,   "", cd, p0, vt::ushort, nm::Ed1V, 0, 255  ),}), 
+          o("Slave address",{
+            o("Address",    {}, &set.AddressTCP, "", cd, p0, vt::ushort, nm::Ed1V, 1, 247  ),}),}),
 #endif
       o(Mn.CLOCK_SETUP[l],{
           o("Year:",        {}, &rRTC.DateTimeForSet.year,  "", cd, p0, vt::ushort, nm::Ed1V, 26, 99),

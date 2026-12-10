@@ -36,12 +36,13 @@ class CEEPSettings {
     bool comp_dUd;                                      // 15 Компенсация dUd On/Off
     unsigned short Rmax_20mA;                           // 16 Max R для индикации по 4...20mA
     bool Ramp_20mA;                                     // 17 Наклон. false - 0-0, max-max. true - 0-max, max-0
-    unsigned char  Address;                             // 18 Адрес Slave
+    unsigned short AddressRTU;                          // 18 Адрес Slave
     unsigned short Baud_rate;                           // 19 Скорость
     unsigned short ip3;                                 // 20 Третья  группа
     unsigned short ip2;                                 // 21 Вторая  группа
     unsigned short ip1;                                 // 22 Первая  группа
     unsigned short ip0;                                 // 23 Нулевая группа
+    unsigned short AddressTCP;                          // 24 Адрес Slave
     // Добавляя новые уставки сюда, не забывайте обновлять defaultSettings ниже!!!
   };
   //  Статические константные уставки по умолчанию (во Flash) ---
@@ -64,12 +65,13 @@ class CEEPSettings {
     .comp_dUd = true,
     .Rmax_20mA = 500,
     .Ramp_20mA = false,
-    .Address = 3,
+    .AddressRTU = 1,
     .Baud_rate = 5,
     .ip3 = 192,
     .ip2 = 168,
     .ip1 = 1,
-    .ip0 = 0   
+    .ip0 = 0,
+    .AddressTCP = 1
   };
     
   // Текущий набор уставок, хранящийся в RAM ---

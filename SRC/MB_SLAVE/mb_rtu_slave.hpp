@@ -33,7 +33,7 @@ private:
  
  static constexpr unsigned int MODBUS_SILENCE_TICKS = 50000; // 5 мс
  
- unsigned char* pAddressSlave;
+ unsigned short* pAddressSlave;
  unsigned char  Function;
  unsigned short StartingAddress;
  unsigned short AddressReg;
@@ -41,7 +41,7 @@ private:
  unsigned short Value;
 
 public: 
- CMBSLAVE(CMBUartDriver&, CModbusDataProxy&, unsigned char*);
+ CMBSLAVE(CMBUartDriver&, CModbusDataProxy&, unsigned short*);
  
  static constexpr unsigned short TRANSACTION_LENGTH = 0x3F;  
  

@@ -12,7 +12,7 @@ class CMB_UDP_Slave {
 private:
     CModbusDataProxy& rModbusData;
     CUDP_Server& pUDP_Server;
-    unsigned char* pAddressSlave;
+    unsigned short* pAddressSlave;
                                          
     static constexpr unsigned short _port_502 = 502;
     
@@ -51,7 +51,7 @@ private:
 
 public:
 
-    CMB_UDP_Slave(CModbusDataProxy&, CUDP_Server&, unsigned char*);
+    CMB_UDP_Slave(CModbusDataProxy&, CUDP_Server&, unsigned short*);
     
     void handleRequest(SEthernetHeader*, SIPHeader*, SUDPHeader*);
 };

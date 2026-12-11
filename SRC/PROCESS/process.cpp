@@ -166,9 +166,17 @@ void CPROCESS::calc_avr() {
  
   if(UStatus.sWork) {
     
-    float dIL1 = (ch_1.ILeakN_avr > ch_1.ILeakP_avr) ? (ch_1.ILeakN_avr - ch_1.ILeakP_avr) : 0.1f;
-    float dIL2 = (ch_2.ILeakN_avr > ch_2.ILeakP_avr) ? (ch_2.ILeakN_avr - ch_2.ILeakP_avr) : 0.1f;
-    float dIL3 = (ch_3.ILeakN_avr > ch_3.ILeakP_avr) ? (ch_3.ILeakN_avr - ch_3.ILeakP_avr) : 0.1f; 
+    float dIL1 = ch_1.ILeakN_avr - ch_1.ILeakP_avr;
+    float dIL2 = ch_2.ILeakN_avr - ch_2.ILeakP_avr;
+    float dIL3 = ch_3.ILeakN_avr - ch_3.ILeakP_avr;
+    
+    ch_1.up_limit = false;
+    ch_2.up_limit = false;
+    ch_3.up_limit = false;
+    
+    if(dIL1 < ch1_dL_min_100k) { dIL1 = ch1_dL_min_100k; ch_1.up_limit = true; } 
+    if(dIL2 < ch2_dL_min_100k) { dIL2 = ch2_dL_min_100k; ch_2.up_limit = true; } 
+    if(dIL3 < ch3_dL_min_100k) { dIL3 = ch3_dL_min_100k; ch_3.up_limit = true; } 
     
     float Ucor1 = 1; 
     float Ucor2 = 1; 
@@ -191,16 +199,17 @@ void CPROCESS::calc_avr() {
     if (Ud_avr_V < Ud_min)                      { mode_no_ucor = true;  } 
     else if (Ud_avr_V > (Ud_min + gis_Ud_min))  { mode_no_ucor = false; } 
     
+    if(!rSet.getSettings().comp_dUd)  { mode_no_ucor = true; }
     if(mode_no_ucor) {
       Ucor1 = 1; 
       Ucor2 = 1; 
       Ucor3 = 1;
     }else{
-      Ucor1 = 1 - ((pIL1 * dUd) / ((pIL1 * dUd) - (dIL1 * pUd)));
-      Ucor2 = 1 - ((pIL2 * dUd) / ((pIL2 * dUd) - (dIL2 * pUd)));
-      Ucor3 = 1 - ((pIL3 * dUd) / ((pIL3 * dUd) - (dIL3 * pUd)));
+      if(!ch_1.up_limit) { Ucor1 = 1 - ((pIL1 * dUd) / ((pIL1 * dUd) - (dIL1 * pUd))); } else Ucor1 = 1;
+      if(!ch_2.up_limit) { Ucor2 = 1 - ((pIL2 * dUd) / ((pIL2 * dUd) - (dIL2 * pUd))); } else Ucor2 = 1;
+      if(!ch_3.up_limit) { Ucor3 = 1 - ((pIL3 * dUd) / ((pIL3 * dUd) - (dIL3 * pUd))); } else Ucor3 = 1;         
     }    
-    if(!rSet.getSettings().comp_dUd)  { Ucor1 = 1; Ucor2 = 1; Ucor3 = 1;}
+    
 #endif 
     
     bool top_ch1 = is_saturated(ch_1.ILeakP_avr, ch_1.ILeakN_avr);
@@ -228,7 +237,7 @@ void CPROCESS::calc_avr() {
       R = Rmax;
       bsMoreMax(State::ON);
       bsNormRange(State::OFF);
-      snprintf(r_buf, sizeof(r_buf), "R>%uk", Rmax);
+      snprintf(r_buf, sizeof(r_buf), "R>10M");
       SaveEvent(CEVENT_LOG::EEvent::MoreMax);
     } else {  
       R = round(r);

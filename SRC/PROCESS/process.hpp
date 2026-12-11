@@ -128,6 +128,9 @@ private:
 
   static constexpr unsigned short d_max        = 3890;    // дискрет считающихся насыщеним
   static constexpr unsigned short d_min        = 205;     // дискрет считающихся насыщеним
+  static constexpr unsigned short ch1_dL_min_100k  = 5;       // дискрет дельты при Rдоп=100к
+  static constexpr unsigned short ch2_dL_min_100k  = 30;      // дискрет дельты при Rдоп=100к
+  static constexpr unsigned short ch3_dL_min_100k  = 150;     // дискрет дельты при Rдоп=100к
   
   //С учётом Uop=3V и делителя 10к/10к -> (3V * 2) / 4095 = 0.0014652015
   static constexpr float K_P5 = 0.0014652015f;  
@@ -190,6 +193,7 @@ private:
     float ILeakN_avr;   
     float R;    
     signed short _4_shift;
+    bool up_limit = false;
   };
   
   SChannel ch_1;
@@ -197,5 +201,6 @@ private:
   SChannel ch_3;
   
   bool mode_no_ucor = true;
+  
 
 };

@@ -20,6 +20,16 @@ void CPROCESS::step() {
   
   dTrsPhase = SysT::TC() - prev_TC0_Phase; 
   
+  if(get_Port_SBY()) { 
+    bsSBY(State::ON);
+    bsWork(State::OFF);
+    RelSBYOff();
+  }else{
+    bsSBY(State::OFF);
+    bsWork(State::ON);
+    RelSBYOn();
+  }
+  
   switch (phases) {
   case EPhases::PhaseP:
     if(UStatus.sWork) LampReadyOn();
@@ -155,15 +165,16 @@ void CPROCESS::calc_avr() {
   if(!CP40V_PN) bsFaultV40(State::ON);
   else bsFaultV40(State::OFF);
   
-  if(UStatus.sFaultP5 || UStatus.sFaultN5 || UStatus.sFaultS40) {
-    bsWork(State::OFF);
-    bsFault(State::ON);
+  if(!UStatus.sSBY){
+    if(UStatus.sFaultP5 || UStatus.sFaultN5 || UStatus.sFaultS40) {
+      bsWork(State::OFF);
+      bsFault(State::ON);
+    }else {
+      bsWork(State::ON);
+      bsFault(State::OFF);
+    }  
   }
-  else {
-    bsWork(State::ON);
-    bsFault(State::OFF);
-  }  
- 
+
   if(UStatus.sWork) {
     
     float dIL1 = ch_1.ILeakN_avr - ch_1.ILeakP_avr;
@@ -306,6 +317,15 @@ void CPROCESS::calc_avr() {
     }else if(UStatus.sFaultS40) {
       snprintf(RES, sizeof(RES), "   FAULT P50    ");   
     }
+  } else if(UStatus.sSBY) {
+    RelAlarm1Off();
+    RelAlarm2Off();
+    RelReadyOff();
+    LampAlarm1On();
+    LampAlarm2On();
+    CPROCESS::FaultLedOn();
+    LampReadyOn();
+    snprintf(RES, sizeof(RES), "      SBY       ");
   } 
   
 }

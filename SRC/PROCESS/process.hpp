@@ -42,6 +42,7 @@ public:
   static inline void FaultLedOff() { P::G1->SET  = (1UL << bg::B_LampFault); }
   
   static inline bool get_С_P40V()    { return !(((P::G0->PIN) & (1UL << bg::C_P40)) != 0); }
+  static inline bool get_Port_SBY()  { return !(((P::G0->PIN) & (1UL << bg::DIN_SBY)) != 0); }
   
   static inline void LampReadyOn()    { P::G1->CLR = (1UL << bg::B_LampReady);  }
   static inline void LampReadyOff()   { P::G1->SET = (1UL << bg::B_LampReady);  }
@@ -71,6 +72,7 @@ public:
       unsigned char sFaultP5   : 1; // +5V
       unsigned char sFaultN5   : 1; // -5V
       unsigned char sFaultS40  : 1; // +/- 40V
+      unsigned char sSBY       : 1; // SBY
     };
   } UStatus;
   
@@ -87,6 +89,7 @@ public:
   void bsFaultP5(State state)   { UStatus.sFaultP5   = static_cast<unsigned char>(state); }
   void bsFaultN5(State state)   { UStatus.sFaultN5   = static_cast<unsigned char>(state); }
   void bsFaultV40(State state)  { UStatus.sFaultS40  = static_cast<unsigned char>(state); }
+  void bsSBY(State state)       { UStatus.sSBY       = static_cast<unsigned char>(state); }
   void clr_bs()                 { UStatus.all  = 0; }
   
   void start_test();
@@ -114,6 +117,8 @@ private:
   static inline void RelAlarm1Off()    { P::G1->CLR = (1UL << bg::B_RelAlarm1); }
   static inline void RelAlarm2On()     { P::G1->SET = (1UL << bg::B_RelAlarm2); }
   static inline void RelAlarm2Off()    { P::G1->CLR = (1UL << bg::B_RelAlarm2); }
+  static inline void RelSBYOn()        { P::G2->SET = (1UL << bg::B_RelSBY);    }
+  static inline void RelSBYOff()       { P::G2->CLR = (1UL << bg::B_RelSBY);    }
   
   static constexpr float P5_MIN  =  4.5;    // [V]
   static constexpr float N5_MIN  = -4.5;    // [V]
